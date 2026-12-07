@@ -5,20 +5,22 @@ use windows::Media::Control::{
     GlobalSystemMediaTransportControlsSessionPlaybackStatus,
 };
 
-pub struct MediaPlayer {}
+pub struct MediaPlayer {
+    session_manager: GlobalSystemMediaTransportControlsSessionManager,
+}
 
 impl CrossMediaPlayer for MediaPlayer {
     fn new() -> Self {
-        Self {}
-    }
-
-    fn mediadata(&self) -> Option<MediaData> {
         let session_manager = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()
             .expect("Failed to request media session manager")
             .get()
             .expect("Failed to get media session manager");
 
-        let session = session_manager.GetCurrentSession().ok()?;
+        Self { session_manager }
+    }
+
+    fn mediadata(&self) -> Option<MediaData> {
+        let session = self.session_manager.GetCurrentSession().ok()?;
 
         let status = session.GetPlaybackInfo().ok()?.PlaybackStatus().ok()?;
         if status != GlobalSystemMediaTransportControlsSessionPlaybackStatus::Playing {
